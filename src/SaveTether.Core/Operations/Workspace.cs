@@ -429,7 +429,10 @@ public sealed partial class Workspace
         $"The folder '{folder}' is on a network drive. On Windows SaveTether can only link a folder on a local drive, " +
         "because a junction cannot be made on a network drive.";
 
-    /// <summary>"map remove": drops this device's entry only. The shared mapping stays for the other devices.</summary>
+    /// <summary>
+    /// "map remove": drops this device's entry, and its record of a link that is no longer there. The shared mapping
+    /// stays for the other devices. Refused while the folder is a link: that is reverted first.
+    /// </summary>
     public DevicePath MapRemove(string mappingId)
     {
         var device = ReadOwnDevice();
@@ -450,6 +453,16 @@ public sealed partial class Workspace
         var paths = new Dictionary<string, DevicePath>(device.Paths);
         paths.Remove(mappingId);
         Shared.WriteDevice(device with { Paths = paths });
+
+        // A record of a link that is no longer there (the folder is gone or was replaced): there is nothing left to revert.
+        var state = Local.ReadState();
+        if (state.Mappings.ContainsKey(mappingId))
+        {
+            var mappings = new Dictionary<string, AppliedMapping>(state.Mappings, StringComparer.Ordinal);
+            mappings.Remove(mappingId);
+            Local.WriteState(state with { Mappings = mappings });
+        }
+
         return path;
     }
 

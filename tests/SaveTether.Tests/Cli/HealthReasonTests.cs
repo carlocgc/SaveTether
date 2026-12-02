@@ -78,6 +78,27 @@ public class HealthReasonTests
         Assert.Equal(("not-applied", "no-save-folder"), Health(pc));
     }
 
+    [Fact]
+    public void A_mapping_whose_folder_is_gone_can_be_removed_and_then_deleted()
+    {
+        using var sandbox = new Sandbox();
+        var pc = new CliDevice(sandbox, "pc");
+        pc.SetUp(createRoot: true);
+        pc.Save("GAME1/save.bin", "one");
+        pc.Ok("apply", Id, "--copy");
+
+        // The app was uninstalled, taking the link with it: a dead end, unless the row can go.
+        new SafeFs().RemoveLink(pc.Source);
+        Assert.Equal(("replaced", "folder-missing"), Health(pc));
+
+        pc.Ok("map", "remove", Id);
+        Assert.Equal(("not-applied", "no-save-folder"), Health(pc));
+
+        // The record of the link went too, so nothing still claims it on this device.
+        pc.Ok("map", "delete", Id, "--confirm-delete");
+        sandbox.AssertCanaryIntact();
+    }
+
     private static (string? State, string? Reason) Health(CliDevice device)
     {
         var mapping = device.Ok("status", "--json").Json().GetProperty("status").GetProperty("mappings")[0];
