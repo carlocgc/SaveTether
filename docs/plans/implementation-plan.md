@@ -575,6 +575,12 @@ Done 2026-11-27. The "Two shared copies" (`double-seed`) state, its **Use this d
 
 Tested on the Mint box (2026-11-27): `dotnet test` (1067 passed), `tests/e2e/scenario1.sh` against the native CLI, and a seeding race with the native CLI: two devices both `--copy` into an empty shared folder, then a two-way copy stands in for the sync tool. Both devices are OK with two active markers, the losing device's saves are in its backup, and `apply --replace-shared --confirm-replace` on the linked folder only verifies and records, leaving both markers as they were. Not yet tried in the app on the PC with the real sync folder.
 
+## 5f. Remove on dead-end rows
+
+Done 2026-12-02 (PR 189). A game that was uninstalled left a Folder gone row with no way out. **Remove** (`map remove`) is now offered on Folder gone, Not a folder and Device file error, where the folder is not a link; `map remove` also drops this device's record of a link that is already gone, which had made a later `map delete` refuse ("still set up on this device").
+
+Tested 2026-12-02: `dotnet test` on Windows (affected tests) and in CI on all three targets. On the Deck, CI's linux-x64 package with a throwaway device, driven by `xdotool`: the flow in `docs/testing/hardware-testing.md` ("Apps page", the Remove on dead ends bullet) passed, and the real setup's `status` was the same before and after. The Mint box was unreachable over SSH that day, so the Linux suite ran only in CI.
+
 ## 6. Phase 4: Decky plugin
 
 Planned 2026-11-25: everything is in [phase-4-decky-plugin.md](phase-4-decky-plugin.md): the owner's decisions (read-only first version, a separate `SaveTether-Decky` repo, GitHub releases instead of the Decky store), the mockup, tasks T1 to T9 with the model for each, and the Game Mode test harness over the CEF debugger. The table below is the earlier outline; Recover and Apply move to after the first version.
