@@ -1,2 +1,2 @@
 Ludusavi manifest, https://github.com/mtkennerly/ludusavi-manifest
-commit 2fbcf8f16b5c391a6ce1809399cea5712b288758
+commit b778f12d7206eedbb3f062c8396d6f02b8e1c4d9
