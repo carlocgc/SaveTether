@@ -26,7 +26,12 @@ case "$rid" in
 esac
 
 if [[ $archive == *.zip ]]; then
-  listing=$(unzip -Z1 "$archive")
+  if command -v unzip > /dev/null; then
+    listing=$(unzip -Z1 "$archive")
+  else
+    # Runner images without unzip: Windows' own bsdtar (tar.exe) lists zip files; Git Bash's tar does not.
+    listing=$("${WINDIR:-C:/Windows}/System32/tar.exe" -tf "$(cygpath -w "$archive" 2> /dev/null || echo "$archive")")
+  fi
 else
   listing=$(tar -tzf "$archive")
 fi

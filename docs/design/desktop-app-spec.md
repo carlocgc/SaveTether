@@ -112,11 +112,11 @@ The core's `HealthState` has eight values (File conflict since 2026-11-26). Not 
 | OK | | Linked | green | The link's kind: "Symlink" or "Junction" ("Link" when it cannot be told) | none | Open folder, Open shared folder, Back up now, Backups, Revert |
 | Not applied | no folder set on this device (`no-save-folder`) | Not set up here | grey | "<n> devices have a link." ("1 device has a link."; their names when hovered), or "No device links this role." | Add (Add app's page 2 for this app, or the form for a folder by hand) | Choose the folder myself (a definition's app); a red **Delete** when no device links the role |
 | Not applied | folder set, not linked (`not-linked-yet`) | Ready to link | grey | "Original" | **Apply** | Open folder, Remove |
-| Not applied | the folder in the device file is not an absolute path (`save-folder-not-absolute`) | Device file error | amber | "This device's file has '<value>' as the folder." | none (Add again is not built) | Details |
+| Not applied | the folder in the device file is not an absolute path (`save-folder-not-absolute`) | Device file error | amber | "This device's file has '<value>' as the folder." | none (Add again is not built) | Details; Remove |
 | Replaced | the folder holds files (`folder-holds-files`) | Not linked | amber | "The link was replaced by a real folder. Saves made here are not shared." | **Apply** (stops at the choice, section 9.2) | Open folder, Backups |
 | Replaced | the folder is empty (`folder-empty`) | Link missing | amber | "The link is gone and the folder is empty." | **Apply** | Open folder |
-| Replaced | nothing at the folder (`folder-missing`) | Folder gone | amber | "Nothing is at <path>. If the app has moved, find it again." | **Find the app again** (Add app, section 8); **Choose the folder again** for a folder added by hand | Apply; Choose the folder myself (a definition's app) |
-| Replaced | a file or something else is where the folder was (`not-a-folder`) | Not a folder | amber | "Something other than a folder is at <path>. Move it away by hand, then apply." | Open folder's parent | Details |
+| Replaced | nothing at the folder (`folder-missing`) | Folder gone | amber | "Nothing is at <path>. If the app has moved, find it again." | **Find the app again** (Add app, section 8); **Choose the folder again** for a folder added by hand | Apply; Choose the folder myself (a definition's app); Remove |
+| Replaced | a file or something else is where the folder was (`not-a-folder`) | Not a folder | amber | "Something other than a folder is at <path>. Move it away by hand, then apply." | Open folder's parent | Details; Remove |
 | Broken | the shared folder is missing (`shared-folder-missing`) | Shared folder missing | amber | "The link is in place, but its shared folder is missing. If you use a sync tool, it may not have arrived yet." | Check again | Open folder, Open shared folder's parent |
 | Broken | the sync root cannot be used (`sync-root-unavailable`) | Shared folder missing | amber | Covered by banner B3; the row repeats only "The sync folder is not available." | Check again | Open folder |
 | Retargeted | | Linked elsewhere | amber | "The folder now links to <path> instead of the shared folder. Remove that link by hand, then apply." | Open folder | Details |
@@ -144,7 +144,9 @@ Not built yet:
 - **Add again** on "Folder setting is wrong".
 - **Opening the other actions by keyboard:** they are a Tab stop (the More button), not the Menu key or Shift+F10 (section 12).
 
-**Stop using here** is `map remove`: refused by the core while applied, so it is only offered when Ready to link. It asks for confirmation: "Forget this device's folder for <role>? Nothing is deleted; the shared copy and other devices are not affected."
+**Stop using here** is `map remove`: refused by the core while applied, so it is only offered when Ready to link.
+
+*As built (2026-12-02):* the button is **Remove**, and it is also offered on the dead ends where the folder is not a link: Folder gone, Not a folder and Device file error. A game that was uninstalled left a Folder gone row with no way out. `map remove` there also drops this device's record of the link that is gone, so a later Delete is not refused as "still set up here". It asks for confirmation: "Forget this device's folder for <role>? Nothing is deleted; the shared copy and other devices are not affected."
 
 The "Device file error" row (first called "Folder setting is wrong") turns the overall state amber, unlike the core's Not applied (decision 4). Keeping it green, as the CLI does, would leave a misconfiguration unnoticed.
 

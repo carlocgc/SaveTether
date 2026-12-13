@@ -100,7 +100,7 @@ savetether map add cemu.save --target cemu/save --source ~/.local/share/Cemu/mlc
 savetether map remove <id>
 ```
 
-Forgets this device's save folder for a mapping. Nothing is deleted: the folder, the shared copy and other devices are untouched. Refused while the folder is linked; `revert` it first.
+Forgets this device's save folder for a mapping. Nothing is deleted: the folder, the shared copy and other devices are untouched. Refused while the folder is linked; `revert` it first. When the link is already gone (the app was uninstalled or moved), it also forgets that the mapping was applied here, so it can then be deleted with `map delete`.
 
 ```bash
 savetether map remove eden.saves

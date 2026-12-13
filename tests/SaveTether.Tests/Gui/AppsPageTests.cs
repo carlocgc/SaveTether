@@ -39,14 +39,17 @@ public class AppsPageTests
             Enum.GetValues<HealthState>().Where(s => s != HealthState.Ok),
             s => Assert.DoesNotContain(RowAction.BackUpNow, For(s).Others));
 
-        // Remove is offered only when Ready to link: the core refuses it while applied.
+        // Remove is offered when the folder is not a link (the core refuses it while one is), and on the dead ends: a folder that
+        // is gone, something other than a folder, or a device file that cannot be used, so a row for an app that is gone can go.
         Assert.All(
-            Enum.GetValues<HealthState>().Where(s => s != HealthState.NotApplied),
+            Enum.GetValues<HealthState>().Where(s => s is not (HealthState.NotApplied or HealthState.Replaced)),
             s => Assert.DoesNotContain(RowAction.Remove, For(s).Others));
+        Assert.Contains(RowAction.Remove, For(HealthState.Replaced, HealthReason.NotAFolder).Others);
+        Assert.Contains(RowAction.Remove, For(HealthState.NotApplied, HealthReason.SaveFolderNotAbsolute).Others);
 
         Assert.Equal((RowAction?)RowAction.Apply, For(HealthState.Replaced, HealthReason.FolderHoldsFiles).Main);
         Assert.Equal((RowAction?)RowAction.Apply, For(HealthState.Replaced, HealthReason.FolderEmpty).Main);
-        Assert.Equal([RowAction.Apply], For(HealthState.Replaced, HealthReason.FolderMissing).Others);
+        Assert.Equal([RowAction.Apply, RowAction.Remove], For(HealthState.Replaced, HealthReason.FolderMissing).Others);
         Assert.Equal((RowAction?)RowAction.OpenFolderParent, For(HealthState.Replaced, HealthReason.NotAFolder).Main);
         Assert.Equal((RowAction?)RowAction.CheckAgain, For(HealthState.Broken, HealthReason.SharedFolderMissing).Main);
         Assert.Equal((RowAction?)RowAction.OpenFolder, For(HealthState.ForeignLink).Main);
@@ -58,7 +61,7 @@ public class AppsPageTests
         Assert.Equal((RowAction?)RowAction.FindAppAgain, AppsPage.Row(defined).Main);
 
         // A definition's app not found where it looks (a portable copy on Linux, found on Mint) can still be given a folder by hand.
-        Assert.Equal([RowAction.Apply, RowAction.ChooseFolder], AppsPage.Row(defined).Others);
+        Assert.Equal([RowAction.Apply, RowAction.ChooseFolder, RowAction.Remove], AppsPage.Row(defined).Others);
         var notHere = Mapping("ppsspp.savedata", "PPSSPP", HealthState.NotApplied, HealthReason.NoSaveFolder) with { HasDefinition = true };
         Assert.Equal((RowAction?)RowAction.AddHere, AppsPage.Row(notHere).Main);
         Assert.Equal([RowAction.ChooseFolder], AppsPage.Row(notHere).Others);

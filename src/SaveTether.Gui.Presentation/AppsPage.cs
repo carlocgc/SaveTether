@@ -119,15 +119,16 @@ public sealed record AppsPage(IReadOnlyList<AppGroup> Groups, IReadOnlyList<AppR
                 SetUpOnSentence(mapping.SetUpOn),
                 RowAction.AddHere, mapping.HasDefinition ? new[] { RowAction.ChooseFolder } : []),
             (HealthState.NotApplied, HealthReason.SaveFolderNotAbsolute) => (
-                $"This device's file has '{mapping.Health.Source}' as the folder.", null, new[] { RowAction.Details }),
+                $"This device's file has '{mapping.Health.Source}' as the folder.", null, new[] { RowAction.Details, RowAction.Remove }),
             (HealthState.NotApplied, _) => ("Original", RowAction.Apply, new[] { RowAction.OpenFolder, RowAction.Remove }),
             (HealthState.Replaced, HealthReason.FolderEmpty) => ("The link is gone and the folder is empty.", RowAction.Apply, new[] { RowAction.OpenFolder }),
             (HealthState.Replaced, HealthReason.FolderMissing) => (
                 $"Nothing is at {source}. If the app has moved, find it again.",
                 mapping.HasDefinition ? RowAction.FindAppAgain : RowAction.ChooseFolderAgain,
-                mapping.HasDefinition ? new[] { RowAction.Apply, RowAction.ChooseFolder } : new[] { RowAction.Apply }),
+                mapping.HasDefinition ? new[] { RowAction.Apply, RowAction.ChooseFolder, RowAction.Remove } : new[] { RowAction.Apply, RowAction.Remove }),
             (HealthState.Replaced, HealthReason.NotAFolder) => (
-                $"Something other than a folder is at {source}. Move it away by hand, then apply.", RowAction.OpenFolderParent, new[] { RowAction.Details }),
+                $"Something other than a folder is at {source}. Move it away by hand, then apply.", RowAction.OpenFolderParent,
+                new[] { RowAction.Details, RowAction.Remove }),
             (HealthState.Replaced, _) => (
                 "The link was replaced by a real folder. Saves made here are not shared.", RowAction.Apply, new[] { RowAction.OpenFolder, RowAction.Backups }),
             (HealthState.Broken, HealthReason.SyncRootUnavailable) => (
