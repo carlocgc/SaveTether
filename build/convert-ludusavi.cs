@@ -1,4 +1,4 @@
-#:package YamlDotNet@16.3.0
+#:package YamlDotNet@18.1.2
 #:project ../src/SaveTether.Core/SaveTether.Core.csproj
 #:property PublishAot=false
 
